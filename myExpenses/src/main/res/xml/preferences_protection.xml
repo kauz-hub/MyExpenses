@@ -79,12 +79,12 @@
         android:key="@string/pref_category_privacy_key"
         android:title="@string/privacy_header">
         <SwitchPreferenceCompat
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:key="@string/pref_tracking_key"
             android:summary="@string/pref_tracking_summary"
             android:title="@string/pref_tracking_title" />
         <SwitchPreferenceCompat
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:key="@string/pref_crashreport_enabled_key"
             android:title="@string/pref_enable_acra" />
         <EditTextPreference
