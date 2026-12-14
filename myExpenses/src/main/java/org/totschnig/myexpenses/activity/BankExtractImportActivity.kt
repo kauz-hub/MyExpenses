@@ -11,31 +11,30 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Spinner
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
-import org.totschnig.myexpenses.MyApplication
 import org.totschnig.myexpenses.R
 import org.totschnig.myexpenses.databinding.BankExtractImportBinding
 import org.totschnig.myexpenses.io.bankextract.BankExtractParser
 import org.totschnig.myexpenses.io.bankextract.BankExtractTable
+import org.totschnig.myexpenses.io.bankextract.BrazilCategoryMapper
 import org.totschnig.myexpenses.io.bankextract.ColumnMapping
 import org.totschnig.myexpenses.io.bankextract.ExtractFileType
 import org.totschnig.myexpenses.io.bankextract.ParsedExtractTransaction
 import org.totschnig.myexpenses.model.CrStatus
-import org.totschnig.myexpenses.model.CurrencyUnit
 import org.totschnig.myexpenses.provider.KEY_ACCOUNTID
 import org.totschnig.myexpenses.provider.KEY_AMOUNT
 import org.totschnig.myexpenses.provider.KEY_COMMENT
 import org.totschnig.myexpenses.provider.KEY_CR_STATUS
-import org.totschnig.myexpenses.provider.KEY_CURRENCY
 import org.totschnig.myexpenses.provider.KEY_DATE
-import org.totschnig.myexpenses.provider.KEY_LABEL
 import org.totschnig.myexpenses.provider.KEY_REFERENCE_NUMBER
-import org.totschnig.myexpenses.provider.KEY_ROWID
 import org.totschnig.myexpenses.provider.KEY_UUID
 import org.totschnig.myexpenses.provider.TransactionProvider
 import org.totschnig.myexpenses.util.PermissionHelper.canReadUri
+import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Date
 import java.util.UUID
 
 class BankExtractImportActivity : AppCompatActivity() {
@@ -45,9 +44,6 @@ class BankExtractImportActivity : AppCompatActivity() {
     private var parsedTable: BankExtractTable? = null
     private var detectedMapping: ColumnMapping? = null
     private var parsedTransactions: List<ParsedExtractTransaction> = emptyList()
-    private data class ImportAccount(val id: Long, val label: String, val currency: String)
-
-    private var accounts: List<ImportAccount> = emptyList()
     private var selectedAccountId: Long = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,7 +56,7 @@ class BankExtractImportActivity : AppCompatActivity() {
 
         // Account spinner
         val accountSpinner: Spinner = binding.accountSpinner
-        accounts = loadAccounts()
+        val accounts = loadAccounts()
         val adapter = ArrayAdapter<String>(
             this,
             android.R.layout.simple_spinner_dropdown_item
@@ -103,23 +99,30 @@ class BankExtractImportActivity : AppCompatActivity() {
         }
     }
 
-    private fun loadAccounts(): List<ImportAccount> = contentResolver.query(
-        TransactionProvider.ACCOUNTS_URI,
-        arrayOf(KEY_ROWID, KEY_LABEL, KEY_CURRENCY),
-        null,
-        null,
-        null
-    )?.use { cursor ->
-        buildList {
-            while (cursor.moveToNext()) {
-                add(ImportAccount(cursor.getLong(0), cursor.getString(1), cursor.getString(2)))
-            }
-        }
-    }.orEmpty()
+    private data class AccountInfo(val id: Long, val label: String, val currency: String)
 
-    private fun selectedAccountCurrency(): CurrencyUnit? = accounts
-        .firstOrNull { it.id == selectedAccountId }
-        ?.let { (application as MyApplication).currencyContext[it.currency] }
+    private fun loadAccounts(): List<AccountInfo> {
+        val result = mutableListOf<AccountInfo>()
+        try {
+            val cur = contentResolver.query(
+                android.net.Uri.parse("content://org.totschnig.myexpenses.provider/accounts"),
+                arrayOf("_id", "name", "currency"),
+                null, null, null
+            )
+            if (cur != null) {
+                while (cur.moveToNext()) {
+                    result.add(AccountInfo(
+                        id = cur.getLong(0),
+                        label = cur.getString(1),
+                        currency = cur.getString(2)
+                    ))
+                }
+                cur.close()
+            }
+        } catch (e: Exception) {
+            // ignore
+        }
+        return result
     }
 
     private fun pickFile() {
@@ -240,14 +243,12 @@ class BankExtractImportActivity : AppCompatActivity() {
 
     private fun showTransactionPreview() {
         if (parsedTable == null || detectedMapping == null) return
-        val currency = selectedAccountCurrency() ?: return
 
-        // Simple duplicate check: transactions already imported in this session
         parsedTransactions = BankExtractParser.extractTransactions(
             parsedTable!!,
             detectedMapping!!,
-            true, // preferDayFirst - simplified
-            currency,
+            true,
+            org.totschnig.myexpenses.model.CurrencyUnit.DebugInstance,
             emptyList()
         )
 
@@ -264,8 +265,10 @@ class BankExtractImportActivity : AppCompatActivity() {
 
         val sb = StringBuilder()
         for (t in parsedTransactions.take(30)) {
+            val category = BrazilCategoryMapper.mapCategory(t.payee, t.memo)
             sb.append("${t.date} ${t.amount} ${t.payee}")
             if (t.memo.isNotEmpty()) sb.append(" - ${t.memo}")
+            if (category != null) sb.append(" [${category}]")
             if (t.isDuplicate) sb.append(" [DUPLICATE]")
             sb.append("\n")
         }
