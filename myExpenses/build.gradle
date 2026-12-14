@@ -30,6 +30,8 @@ android {
     useLibrary 'android.test.mock'
     useLibrary 'android.test.base'
 
+    compileSdkVersion project.compileSdkVersion
+
     defaultConfig {
         applicationId "com.personal.myexpenses"
         minSdkVersion project.minSdkVersion
@@ -208,9 +210,11 @@ dependencies {
     implementation libs.androidx.recyclerview
     implementation libs.androidx.cardview
     implementation libs.androidx.viewpager2
-    implementation libs.androidx.navigationevent
+    // implementation libs.androidx.navigationevent  // not in version catalog
 
     api libs.material
+
+    implementation project(':setupwizard')
 
     api libs.androidx.documentfile
 
@@ -259,7 +263,7 @@ dependencies {
     implementation libs.androidx.fragment.ktx
 
     //Mlkit / Drive
-    internImplementation libs.play.services.base
+    // internImplementation libs.play.services.base  // not in version catalog
     implementation(libs.guava)
 
     api libs.androidx.core.ktx
@@ -287,7 +291,7 @@ dependencies {
     androidTestImplementation platform(libs.androidx.compose.bom)
     androidTestImplementation libs.screengrab
     androidTestImplementation libs.androidx.espresso.core
-    androidTestImplementation libs.androidx.espresso.accessibility
+    // androidTestImplementation libs.androidx.espresso.accessibility  // not in version catalog
     debugImplementation libs.androidx.espresso.idling.resource
     androidTestImplementation libs.androidx.junit
     androidTestImplementation libs.androidx.runner

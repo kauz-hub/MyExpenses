@@ -41,4 +41,8 @@
     <dimen name="preview_today_translation">0dp</dimen>
     <dimen name="progress_donut_stroke_width">3dp</dimen>
 
+    <!-- Google Setup Wizard compatibility resources -->
+    <dimen name="suw_description_margin_top">0dp</dimen>
+    <dimen name="suw_description_margin_bottom">0dp</dimen>
+
 </resources>

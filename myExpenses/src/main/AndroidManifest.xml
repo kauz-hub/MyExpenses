@@ -121,6 +121,9 @@
         <activity
             android:name=".activity.OnboardingActivity" />
         <activity
+            android:name=".activity.BankExtractImportActivity"
+            android:label="@string/bank_extract_import_title" />
+        <activity
             android:name=".activity.DeepLinkActivity"
             android:excludeFromRecents="true"
             android:exported="true"

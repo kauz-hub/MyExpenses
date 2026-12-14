@@ -1233,4 +1233,35 @@
     <string name="split_pane_view">Split view</string>
     <string name="inactive_accounts_tooltip_text">Accounts flagged as inactive are hidden from the account list. You can manage or unhide them under %1$s > %2$s.</string>
 
+    <!-- Bank extract import -->
+    <string name="bank_extract_import_title">Import Bank Extract</string>
+    <string name="bank_extract_select_file">Select a bank statement file (CSV or XLSX)</string>
+    <string name="bank_extract_pick_file">Pick File</string>
+    <string name="bank_extract_column_mapping">Detected Column Mapping</string>
+    <string name="bank_extract_sample_row">Sample Row</string>
+    <string name="bank_extract_preview_transactions">Preview Transactions</string>
+    <string name="bank_extract_remap">Re-map Columns</string>
+    <string name="bank_extract_transactions_preview">Transactions Preview</string>
+    <string name="bank_extract_import">Import Transactions</string>
+    <string name="bank_extract_file_type">File type: %s</string>
+    <string name="bank_extract_csv">CSV</string>
+    <string name="bank_extract_xlsx">Excel (XLSX)</string>
+    <string name="bank_extract_rows">Rows: %d</string>
+    <string name="bank_extract_detected_mapping">Detected columns:</string>
+    <string name="bank_extract_date">Date</string>
+    <string name="bank_extract_amount">Amount</string>
+    <string name="bank_extract_credit">Credit</string>
+    <string name="bank_extract_debit">Debit</string>
+    <string name="bank_extract_payee">Payee</string>
+    <string name="bank_extract_memo">Memo</string>
+    <string name="bank_extract_reference">Reference</string>
+    <string name="bank_extract_category">Category</string>
+    <string name="bank_extract_not_detected">Not detected</string>
+    <string name="bank_extract_confirm_mapping">Confirm Column Mapping</string>
+    <string name="bank_extract_use_detected">Use Detected Mapping</string>
+    <string name="bank_extract_cannot_read_file">Cannot read file. Please select a different source.</string>
+    <string name="bank_extract_parse_error">Error parsing bank extract file.</string>
+    <string name="bank_extract_preview_summary">%1$d transactions found (%2$d new, %3$d duplicates)</string>
+    <string name="bank_extract_import_result">Imported %1$d transactions, skipped %2$d.</string>
+
 </resources>

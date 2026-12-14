@@ -391,4 +391,8 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:fitsSystemWindows">true</item>
     </style>
+
+    <!-- Google Setup Wizard compatibility style -->
+    <style name="SuwThemeMaterial" parent="Theme.AppCompat.Light" />
+
 </resources>
